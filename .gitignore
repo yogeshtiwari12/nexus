@@ -13,7 +13,6 @@ coverage/
 next-env.d.ts
 
 # Environment Secrets (DO NOT COMMIT)
-.env
 .env*.local
 !.env.example
 
@@ -35,8 +34,8 @@ yarn-error.log*
 
 # Local AI / IDE / OS
 .claude/
-.vscode/
 .idea/
 .DS_Store
 Thumbs.db
 *.pem
+config.bat

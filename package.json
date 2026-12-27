@@ -5,9 +5,10 @@
   "description": "Hotel Management MCP Server & Live Dashboard for Hackathon #01",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node init && next dev",
+    "build": "node init && prisma generate && next build",
+    "postinstall": "prisma generate",
+    "start": "node init && next start",
     "cli": "tsx src/cli/index.ts",
     "mcp": "tsx src/mcp/index.ts",
     "db:generate": "prisma generate",
