@@ -1,0 +1,184 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// -------------------------------------------------------------
+// ENUMS
+// -------------------------------------------------------------
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  STAFF
+  GUEST
+}
+
+enum Department {
+  FRONT_DESK
+  HOUSEKEEPING
+  MAINTENANCE
+  MANAGEMENT
+}
+
+enum RoomType {
+  STANDARD
+  DELUXE
+  SUITE
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  CLEANING
+  MAINTENANCE
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+}
+
+enum TaskStatus {
+  NOT_SCHEDULED
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+// -------------------------------------------------------------
+// MODELS
+// -------------------------------------------------------------
+
+model User {
+  id                  String          @id @default(uuid())
+  email               String          @unique
+  passwordHash        String?
+  name                String
+  role                Role            @default(GUEST)
+  department          Department?
+  phone               String?
+
+  // Extended Customer / Staff Profile Fields
+  address             String?
+  city                String?
+  country             String?
+  idProofType         String?         // e.g. AADHAAR, PASSPORT, DRIVING_LICENSE, PAN
+  idProofNumber       String?
+  preferences         String?         // e.g. High floor, extra pillows, veg meals
+  vipTier             String?         @default("STANDARD") // STANDARD, SILVER, GOLD, VIP
+  emergencyContact    String?
+  dateOfBirth         DateTime?       @db.Date
+
+  // Relations
+  bookings            Booking[]
+  assignedOperations  OperationTask[] @relation("AssignedStaff")
+
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  @@index([role])
+}
+
+model Room {
+  id            String          @id @default(uuid())
+  roomNumber    String          @unique
+  type          RoomType        @default(STANDARD)
+  status        RoomStatus      @default(AVAILABLE)
+  pricePerNight Decimal         @db.Decimal(10, 2)
+  floor         Int             @default(1)
+
+  // Relations
+  bookings      Booking[]
+  operations    OperationTask[]
+
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([status])
+  @@index([type])
+}
+
+model Booking {
+  id             String         @id @default(uuid())
+  bookingCode    String         @unique // e.g. "B001", "B002"
+  guestId        String
+  guest          User           @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  roomId         String
+  room           Room           @relation(fields: [roomId], references: [id], onDelete: Restrict)
+
+  checkInDate    DateTime       @db.Date
+  checkOutDate   DateTime       @db.Date
+  guestsCount    Int            @default(1)
+
+  status          BookingStatus  @default(CONFIRMED)
+  paymentStatus   PaymentStatus  @default(PENDING)
+  totalAmount     Decimal        @db.Decimal(10, 2)
+  specialRequests String?
+
+  operations     OperationTask[]
+
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([guestId])
+  @@index([roomId])
+  @@index([checkInDate, checkOutDate])
+  @@index([status])
+}
+
+model OperationTask {
+  id              String        @id @default(uuid())
+  date            DateTime      @default(now()) @db.Date
+
+  roomId          String
+  room            Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  bookingId       String?
+  booking         Booking?      @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  assignedStaffId String?
+  assignedStaff   User?         @relation("AssignedStaff", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+
+  department      Department    @default(HOUSEKEEPING)
+
+  yesterdayUpdate String?       // Yesterday's work log
+  todayTask       String        // Today's assigned task
+  status          TaskStatus    @default(PENDING)
+  priority        TaskPriority  @default(MEDIUM)
+
+  issueBlocker    String?       // Blocker / spare part required
+  nextAction      String?       // Follow-up action
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([date])
+  @@index([status])
+  @@index([assignedStaffId])
+}
+
+model ToolMetadata {
+  command   String   @id
+  mcpTool   String
+  addedAt   DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

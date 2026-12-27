@@ -1,0 +1,52 @@
+{
+  "name": "hotel-management-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hotel Management MCP Server & Live Dashboard for Hackathon #01",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "cli": "tsx src/cli/index.ts",
+    "mcp": "tsx src/mcp/index.ts",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "inspector": "npx @modelcontextprotocol/inspector tsx src/mcp/index.ts",
+    "test:tools": "tsx test-comprehensive-tools.ts",
+    "mcp:report": "tsx scripts/mcp-full-report.ts",
+    "db:export": "tsx export-db.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.128",
+    "@ai-sdk/groq": "^4.0.88",
+    "@ai-sdk/mcp": "^2.0.106",
+    "@ai-sdk/openai-compatible": "^3.0.96",
+    "@ai-sdk/react": "^4.0.189",
+    "@inquirer/prompts": "^8.8.1",
+    "@modelcontextprotocol/sdk": "^1.6.0",
+    "@prisma/client": "^6.19.3",
+    "ai": "^7.0.184",
+    "boxen": "^9.0.0",
+    "chalk": "^6.0.1",
+    "cli-table3": "^0.6.5",
+    "dotenv": "^16.4.7",
+    "figlet": "^1.13.0",
+    "gradient-string": "^3.0.0",
+    "next": "^15.2.0",
+    "ora": "^10.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/figlet": "^1.12.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prisma": "~6.19.3",
+    "tsx": "^4.19.2",
+    "typescript": "^5"
+  }
+}
